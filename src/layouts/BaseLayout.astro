@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { getLangFromUrl, getLocalizedPath } from '../i18n/ui';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Do Trung Quan — AI Engineer & AI Researcher specializing in Multimodal Learning, Genomics, Speech, Computer Vision, and Production AI Systems.',
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const siteOrigin = Astro.site ?? Astro.url.origin;
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
+const enURL = new URL(getLocalizedPath(Astro.url.pathname, 'en'), siteOrigin);
+const viURL = new URL(getLocalizedPath(Astro.url.pathname, 'vi'), siteOrigin);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    <!-- SEO & Song ngữ (en / vi) -->
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang="en" href={enURL} />
+    <link rel="alternate" hreflang="vi" href={viURL} />
+    <link rel="alternate" hreflang="x-default" href={enURL} />
+
+    <!-- Open Graph (hiển thị đẹp khi chia sẻ link trên LinkedIn/CV) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Default to Light Mode unless user explicitly chose Dark Mode -->
+    <script is:inline>
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-white text-slate-800 antialiased transition-colors duration-200 dark:bg-slate-950 dark:text-slate-200">
+    <Navbar />
+    <main class="mx-auto w-full max-w-4xl flex-1 px-4 pt-10 sm:px-6">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

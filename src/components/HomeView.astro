@@ -1,0 +1,122 @@
+---
+import { getCollection } from 'astro:content';
+import { useTranslations, getLocalizedPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// Lấy các bài báo & dự án gắn cờ featured: true và sắp xếp theo trường order
+const featuredPubs = (await getCollection('publications', ({ data }) => data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const featuredProjects = (
+  await getCollection('projects', ({ data }) => data.lang === lang && data.featured)
+).sort((a, b) => a.data.order - b.data.order);
+---
+
+<!-- Hero Section -->
+<section class="py-8">
+  <span class="inline-block rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+    {t('hero.affiliation')}
+  </span>
+  <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+    {lang === 'en' ? 'Do Trung Quan' : 'Đỗ Trung Quân'} —{' '}
+    <span class="text-teal-600 dark:text-teal-400">{t('hero.role')}</span>
+  </h1>
+  <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
+    {t('hero.bio')}
+  </p>
+
+  <!-- CTA Buttons (đặt 2 file PDF vào thư mục public/) -->
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    <a
+      href="/cv-1page.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+    >
+      {t('hero.cv1')}
+    </a>
+    <a
+      href="/cv-full.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-teal-600 hover:text-teal-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-400"
+    >
+      {t('hero.cv2')}
+    </a>
+    <a
+      href={`https://scholar.google.com/citations?user=Jiz3Ey4AAAAJ&hl=${lang}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="px-2 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400"
+    >
+      Google Scholar ↗
+    </a>
+    <a
+      href="https://github.com/36JungKwan"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="px-2 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400"
+    >
+      GitHub ↗
+    </a>
+  </div>
+</section>
+
+<!-- Selected Publications (tự động hiện khi có file .md/.mdx trong src/content/publications) -->
+{featuredPubs.length > 0 && (
+  <section class="mt-10 border-t border-slate-200/80 pt-8 dark:border-slate-800">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">{t('section.featuredPubs')}</h2>
+      <a href={getLocalizedPath('/publications', lang)} class="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400">
+        {t('btn.viewAll')} →
+      </a>
+    </div>
+    <div class="mt-4 space-y-4">
+      {featuredPubs.map(({ data }) => (
+        <article class="rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-teal-500/50 dark:border-slate-800">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-teal-600 dark:text-teal-400">
+            <span>{data.venue} ({data.year})</span>
+            <span>•</span>
+            <span>{data.role}</span>
+            <span>•</span>
+            <span>{data.domain}</span>
+          </div>
+          <h3 class="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">{data.title}</h3>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{data.summary[lang]}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+
+<!-- Featured Projects (tự động hiện khi có file .md/.mdx trong src/content/projects) -->
+{featuredProjects.length > 0 && (
+  <section class="mt-10 border-t border-slate-200/80 pt-8 dark:border-slate-800">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">{t('section.featuredProjects')}</h2>
+      <a href={getLocalizedPath('/projects', lang)} class="text-sm font-medium text-teal-600 hover:underline dark:text-teal-400">
+        {t('btn.viewAll')} →
+      </a>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {featuredProjects.map(({ data }) => (
+        <a
+          href={getLocalizedPath(`/projects/${data.slug}`, lang)}
+          class="group rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-teal-500/50 dark:border-slate-800"
+        >
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">{data.period}</span>
+          <h3 class="mt-1 text-base font-semibold text-slate-900 transition-colors group-hover:text-teal-600 dark:text-slate-100 dark:group-hover:text-teal-400">
+            {data.title}
+          </h3>
+          <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">{data.summary}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

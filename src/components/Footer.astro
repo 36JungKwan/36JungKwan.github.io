@@ -1,0 +1,45 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t border-slate-200/80 py-8 dark:border-slate-800">
+  <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
+    <p>© {currentYear} Do Trung Quan. {t('footer.rights')}</p>
+    <div class="flex items-center gap-4">
+      <a
+        href={`https://scholar.google.com/citations?user=Jiz3Ey4AAAAJ&hl=${lang}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
+      >
+        Google Scholar
+      </a>
+      <a
+        href="https://github.com/36JungKwan"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
+      >
+        GitHub
+      </a>
+      <a
+        href="https://www.linkedin.com/in/quando2005/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
+      >
+        LinkedIn
+      </a>
+      <a
+        href="mailto:dotrungquannt@gmail.com"
+        class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
+      >
+        Email
+      </a>
+    </div>
+  </div>
+</footer>
