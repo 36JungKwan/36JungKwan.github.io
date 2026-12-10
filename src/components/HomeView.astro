@@ -23,30 +23,6 @@ const featuredProjects = allProjects
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 2);
 
-const bentoStats = [
-  {
-    value: '6',
-    label: lang === 'en' ? 'Peer-Reviewed Papers' : 'Công bố khoa học',
-    sub: 'TAIMMA • ATC • ECTI-CON',
-  },
-  {
-    value: '0.9913',
-    label: lang === 'en' ? 'Peak Graph-AML AUC' : 'ROC-AUC Graph-AML',
-    sub: lang === 'en' ? '100% blind-test recall' : '100% recall kiểm thử mù',
-  },
-  {
-    value: '< 380 ms',
-    label: lang === 'en' ? 'Edge VSL Latency' : 'Độ trễ dịch Ký hiệu',
-    sub: lang === 'en' ? '< $11 edge hardware' : 'Phần cứng biên < $11',
-  },
-  {
-    value: '1st Prize',
-    label: 'Research Festival 2026',
-    sub: lang === 'en' ? 'V-FUSE Speech Architecture' : 'Kiến trúc giọng nói V-FUSE',
-  },
-];
----
-
 <!-- BENTO HERO SECTION -->
 <section class="grid gap-4 pb-10 lg:grid-cols-12">
   <!-- Main Intro Card (8 cols) -->
