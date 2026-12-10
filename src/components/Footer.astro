@@ -1,9 +1,11 @@
 ---
 import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { profileLinks } from '../data/profile';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const currentYear = new Date().getFullYear();
+const scholarUrl = profileLinks.scholar.replace('hl=vi', `hl=${lang}`);
 ---
 
 <footer class="mt-20 border-t border-slate-200/80 py-8 dark:border-slate-800">
@@ -11,7 +13,7 @@ const currentYear = new Date().getFullYear();
     <p>© {currentYear} Do Trung Quan. {t('footer.rights')}</p>
     <div class="flex items-center gap-4">
       <a
-        href={`https://scholar.google.com/citations?user=Jiz3Ey4AAAAJ&hl=${lang}`}
+        href={scholarUrl}
         target="_blank"
         rel="noopener noreferrer"
         class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
@@ -19,7 +21,7 @@ const currentYear = new Date().getFullYear();
         Google Scholar
       </a>
       <a
-        href="https://github.com/36JungKwan"
+        href={profileLinks.github}
         target="_blank"
         rel="noopener noreferrer"
         class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
@@ -27,7 +29,7 @@ const currentYear = new Date().getFullYear();
         GitHub
       </a>
       <a
-        href="https://www.linkedin.com/in/quando2005/"
+        href={profileLinks.linkedin}
         target="_blank"
         rel="noopener noreferrer"
         class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
@@ -35,7 +37,7 @@ const currentYear = new Date().getFullYear();
         LinkedIn
       </a>
       <a
-        href="mailto:dotrungquannt@gmail.com"
+        href={profileLinks.email}
         class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
       >
         Email
