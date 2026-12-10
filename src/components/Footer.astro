@@ -8,10 +8,10 @@ const currentYear = new Date().getFullYear();
 const scholarUrl = profileLinks.scholar.replace('hl=vi', `hl=${lang}`);
 ---
 
-<footer class="mt-20 border-t border-slate-200/80 py-8 dark:border-slate-800">
-  <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
+<footer class="mt-20 border-t border-slate-200/80 py-8 dark:border-slate-800/90">
+  <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 dark:text-slate-400">
     <p>© {currentYear} Do Trung Quan. {t('footer.rights')}</p>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-5">
       <a
         href={scholarUrl}
         target="_blank"
