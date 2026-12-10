@@ -22,6 +22,7 @@ const featuredProjects = allProjects
   .filter((p) => p.data.lang === lang && p.data.featured)
   .sort((a, b) => a.data.order - b.data.order)
   .slice(0, 2);
+---
 
 <!-- BENTO HERO SECTION -->
 <section class="grid gap-4 pb-10 lg:grid-cols-12">
@@ -103,7 +104,7 @@ const featuredProjects = allProjects
         {lang === 'en' ? 'Core Focus' : 'Trọng tâm nghiên cứu'}
       </span>
       <div class="mt-2.5 flex flex-wrap gap-1.5">
-        {['Genomic & Protein FMs', 'Speech Verification', 'UAV Vision', 'Graph AML', 'Agentic RAG'].map((topic) => (
+        {['Genomic & Protein FMs', 'Speech Verification', 'UAV Vision', 'Agentic RAG'].map((topic) => (
           <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             {topic}
           </span>
@@ -112,22 +113,6 @@ const featuredProjects = allProjects
     </div>
   </div>
 
-  <!-- 4-Tile Impact Telemetry Strip -->
-  <div class="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-12">
-    {bentoStats.map((stat) => (
-      <div class="bento-card p-4 sm:p-5">
-        <p class="font-mono text-xl font-bold tracking-tight text-teal-600 sm:text-2xl dark:text-teal-400">
-          {stat.value}
-        </p>
-        <p class="mt-1 text-xs font-semibold text-slate-900 sm:text-sm dark:text-white">
-          {stat.label}
-        </p>
-        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-          {stat.sub}
-        </p>
-      </div>
-    ))}
-  </div>
 </section>
 
 <!-- LATEST NEWS SECTION -->
