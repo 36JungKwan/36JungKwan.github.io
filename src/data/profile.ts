@@ -52,6 +52,15 @@ export const newsItems: NewsItem[] = [
   },
   {
     date: 'Aug. 2026',
+    badge: { en: 'Startup', vi: 'Khởi nghiệp' },
+    text: {
+      en: 'Built and deployed INTER-VIET (interviet.site), an AI-powered CV intelligence and real-time voice mock-interview platform powered by WebRTC/WebSocket, OpenAI Realtime API, and Gemini Live.',
+      vi: 'Phát triển và triển khai INTER-VIET (interviet.site), nền tảng khởi nghiệp phân tích CV và phỏng vấn thử AI giọng nói thời gian thực với WebRTC/WebSocket, OpenAI Realtime API và Gemini Live.',
+    },
+    link: '/projects',
+  },
+  {
+    date: 'Aug. 2026',
     badge: { en: 'Award', vi: 'Giải thưởng' },
     text: {
       en: 'Won First Prize at Research Festival Summer 2026 (FPT University) for the V-FUSE Vietnamese speaker verification architecture.',
