@@ -5,11 +5,12 @@ const publications = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/publications' }),
   schema: z.object({
     title: z.string(),
-    authors: z.array(z.string()),
+    authors: z.array(z.string()).default([]),
     venue: z.string(),
     year: z.number(),
     role: z.enum(['First Author', 'Co-Author']),
     domain: z.enum(['Bioinformatics', 'Speech', 'Computer Vision']),
+    status: z.enum(['Accepted', 'Accepted & Presented', 'Published']),
     featured: z.boolean().default(false),
     order: z.number(),
     summary: z.object({
@@ -17,9 +18,12 @@ const publications = defineCollection({
       vi: z.string(),
     }),
     metrics: z.string(),
-    image: z.string().optional(),
-    paperUrl: z.string().optional(),
+    architectures: z.array(z.string()).default([]),
+    proofImages: z.array(z.string()).default([]),
+    conferenceUrl: z.string().optional(),
+    pdfUrl: z.string().optional(),
     codeUrl: z.string().optional(),
+    publishedUrl: z.string().optional(),
     bibtex: z.string().default(''),
   }),
 });

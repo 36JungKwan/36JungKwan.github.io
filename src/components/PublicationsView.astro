@@ -1,0 +1,584 @@
+---
+import { getCollection } from 'astro:content';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const pubs = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
+
+const counts = {
+  All: pubs.length,
+  Bioinformatics: pubs.filter((p) => p.data.domain === 'Bioinformatics').length,
+  Speech: pubs.filter((p) => p.data.domain === 'Speech').length,
+  'Computer Vision': pubs.filter((p) => p.data.domain === 'Computer Vision').length,
+};
+
+const labels = {
+  en: {
+    pageTitle: 'Publications',
+    pageDesc: 'Peer-reviewed conference papers across genomic/protein foundation models, Vietnamese speaker verification, and UAV computer vision.',
+    all: 'All',
+    bio: 'Bioinformatics',
+    speech: 'Speech',
+    cv: 'Computer Vision',
+    pdf: 'PDF',
+    code: 'Code',
+    published: 'IEEE Xplore',
+    program: 'Conference',
+    proof: 'Proof Photos',
+    cite: 'BibTeX',
+    archCaption: 'Architecture & Pipeline',
+    proofCaption: 'Acceptance & Conference Proof',
+    copyBtn: 'Copy BibTeX',
+    copiedBtn: 'Copied!',
+  },
+  vi: {
+    pageTitle: 'Công bố Khoa học',
+    pageDesc: 'Các bài báo hội nghị quốc tế phản biện độc lập thuộc ba hướng: mô hình nền tảng tin sinh học, nhận diện người nói tiếng Việt và thị giác máy tính UAV.',
+    all: 'Tất cả',
+    bio: 'Tin sinh học',
+    speech: 'Xử lý tiếng nói',
+    cv: 'Thị giác máy tính',
+    pdf: 'PDF',
+    code: 'Mã nguồn',
+    published: 'IEEE Xplore',
+    program: 'Hội nghị',
+    proof: 'Ảnh minh chứng',
+    cite: 'BibTeX',
+    archCaption: 'Sơ đồ kiến trúc mô hình',
+    proofCaption: 'Minh chứng chấp nhận & Báo cáo hội nghị',
+    copyBtn: 'Sao chép BibTeX',
+    copiedBtn: 'Đã sao chép!',
+  },
+}[lang];
+
+const statusLabelMap: Record<string, { en: string; vi: string; style: string }> = {
+  Published: {
+    en: 'Published',
+    vi: 'Đã xuất bản',
+    style: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/70 dark:text-emerald-300 dark:ring-emerald-400/20',
+  },
+  'Accepted & Presented': {
+    en: 'Accepted & Presented',
+    vi: 'Đã chấp nhận & Báo cáo',
+    style: 'bg-teal-50 text-teal-700 ring-teal-600/20 dark:bg-teal-950/70 dark:text-teal-300 dark:ring-teal-400/20',
+  },
+  Accepted: {
+    en: 'Accepted',
+    vi: 'Đã chấp nhận',
+    style: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-950/70 dark:text-amber-300 dark:ring-amber-400/20',
+  },
+};
+
+const modalPayload = Object.fromEntries(
+  pubs.map((p) => [
+    p.id,
+    {
+      title: p.data.title,
+      architectures: p.data.architectures,
+      proofImages: p.data.proofImages,
+      bibtex: p.data.bibtex,
+    },
+  ])
+);
+
+const isSelfAuthor = (name: string) => /do\s*trung\s*quan|quan\s*t\.?\s*do|t\.?\s*q\.?\s*do/i.test(name);
+---
+
+<div class="pb-12">
+  <header class="bento-card p-6 sm:p-7">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+      {labels.pageTitle}
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
+      {labels.pageDesc}
+    </p>
+
+    <!-- Domain Filter Bar -->
+    <div id="pub-filters" class="mt-5 flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-filter="All"
+        class="pub-filter-btn rounded-full bg-teal-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors dark:bg-teal-500 dark:text-slate-950"
+      >
+        {labels.all} ({counts.All})
+      </button>
+      <button
+        type="button"
+        data-filter="Bioinformatics"
+        class="pub-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+      >
+        {labels.bio} ({counts.Bioinformatics})
+      </button>
+      <button
+        type="button"
+        data-filter="Speech"
+        class="pub-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+      >
+        {labels.speech} ({counts.Speech})
+      </button>
+      <button
+        type="button"
+        data-filter="Computer Vision"
+        class="pub-filter-btn rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+      >
+        {labels.cv} ({counts['Computer Vision']})
+      </button>
+    </div>
+  </header>
+
+  <!-- Publications List -->
+  <div id="pub-list" class="mt-8 space-y-5">
+    {pubs.map((pub) => {
+      const st = statusLabelMap[pub.data.status] ?? statusLabelMap.Accepted;
+      const hasTwoArchs = pub.data.architectures.length > 1;
+      const authors = pub.data.authors ?? [];
+      return (
+        <article
+          data-reveal
+          data-domain={pub.data.domain}
+          class="pub-card bento-card bento-card-hover p-5 sm:p-6"
+        >
+          <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
+            <!-- Architecture Diagram(s) Column -->
+            {pub.data.architectures.length > 0 && (
+              <div class:list={['shrink-0', hasTwoArchs ? 'lg:w-80' : 'lg:w-64']}>
+                <div class:list={['grid gap-2', hasTwoArchs ? 'grid-cols-2' : 'grid-cols-1']}>
+                  {pub.data.architectures.map((imgSrc, idx) => (
+                    <button
+                      type="button"
+                      data-open-gallery={pub.id}
+                      data-gallery-type="arch"
+                      data-start-index={idx}
+                      aria-label={`Zoom architecture figure ${idx + 1}`}
+                      class="group relative cursor-zoom-in overflow-hidden rounded-xl border border-slate-200/80 bg-white p-1.5 text-left transition-all hover:border-teal-500 dark:border-slate-700/80 dark:bg-slate-950"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${pub.data.title} architecture ${idx + 1}`}
+                        class="h-36 w-full rounded-lg object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                      <span class="mt-1 block text-center font-mono text-[10px] font-medium text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400">
+                        {hasTwoArchs ? `Fig. ${idx + 1} (Zoom)` : 'Architecture (Zoom)'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <!-- Content Column -->
+            <div class="flex-1">
+              <!-- Badges Row -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-md bg-slate-900 px-2.5 py-0.5 font-bold text-white dark:bg-slate-100 dark:text-slate-900">
+                  {pub.data.venue}
+                </span>
+
+                <span
+                  class:list={[
+                    'rounded-md px-2 py-0.5 font-semibold',
+                    pub.data.role === 'First Author'
+                      ? 'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20 dark:bg-teal-950/80 dark:text-teal-300 dark:ring-teal-400/20'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
+                  ]}
+                >
+                  {pub.data.role}
+                </span>
+
+                <span class:list={['rounded-md px-2 py-0.5 font-semibold ring-1 ring-inset', st.style]}>
+                  {st[lang]}
+                </span>
+
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                  {pub.data.domain}
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h2 class="mt-2.5 text-base font-bold leading-snug text-slate-900 sm:text-lg dark:text-white">
+                {pub.data.title}
+              </h2>
+
+              <!-- Authors (nếu có khai báo trong frontmatter) -->
+              {authors.length > 0 && (
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {authors.map((author, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      {isSelfAuthor(author) ? (
+                        <strong class="font-semibold text-slate-800 dark:text-slate-200">{author}</strong>
+                      ) : (
+                        author
+                      )}
+                    </>
+                  ))}
+                </p>
+              )}
+
+              <!-- Highlighted Metrics -->
+              <p class="mt-1.5 font-mono text-xs font-semibold text-teal-600 dark:text-teal-400">
+                {pub.data.metrics}
+              </p>
+
+              <!-- Summary -->
+              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {pub.data.summary[lang]}
+              </p>
+
+              <!-- Action Links & Modals -->
+              <div class="mt-4 flex flex-wrap items-center gap-2">
+                {pub.data.pdfUrl && (
+                  <a
+                    href={pub.data.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                  >
+                    <span>{labels.pdf}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {pub.data.codeUrl && (
+                  <a
+                    href={pub.data.codeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-600 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.code}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {pub.data.publishedUrl && (
+                  <a
+                    href={pub.data.publishedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 dark:border-emerald-700/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                  >
+                    <span>{labels.published}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {pub.data.conferenceUrl && (
+                  <a
+                    href={pub.data.conferenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.program}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {pub.data.proofImages.length > 0 && (
+                  <button
+                    type="button"
+                    data-open-gallery={pub.id}
+                    data-gallery-type="proof"
+                    data-start-index="0"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.proof} ({pub.data.proofImages.length})</span>
+                  </button>
+                )}
+
+                {pub.data.bibtex && (
+                  <button
+                    type="button"
+                    data-open-bibtex={pub.id}
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.cite}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<!-- JSON Payload for Lightbox & BibTeX Modals -->
+<script id="pubs-modal-data" type="application/json" set:html={JSON.stringify(modalPayload)} />
+
+<!-- IMAGE LIGHTBOX MODAL (z-[60] để luôn nổi trên Navbar z-50) -->
+<div
+  id="pub-gallery-modal"
+  data-arch-caption={labels.archCaption}
+  data-proof-caption={labels.proofCaption}
+  class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+      <div>
+        <span id="gallery-badge" class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400"></span>
+        <h3 id="gallery-title" class="line-clamp-1 text-sm font-semibold text-slate-900 dark:text-white"></h3>
+      </div>
+      <button
+        id="gallery-close"
+        type="button"
+        aria-label="Close modal"
+        class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="relative flex flex-1 items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
+      <button
+        id="gallery-prev"
+        type="button"
+        aria-label="Previous image"
+        class="absolute left-3 rounded-full border border-slate-300 bg-white/90 px-3 py-1.5 text-sm font-bold text-slate-700 shadow hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200"
+      >
+        ‹
+      </button>
+
+      <img
+        id="gallery-img"
+        src=""
+        alt="Publication visual"
+        class="max-h-[68vh] max-w-full rounded-lg object-contain"
+      />
+
+      <button
+        id="gallery-next"
+        type="button"
+        aria-label="Next image"
+        class="absolute right-3 rounded-full border border-slate-300 bg-white/90 px-3 py-1.5 text-sm font-bold text-slate-700 shadow hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200"
+      >
+        ›
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-slate-200 px-5 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <span id="gallery-counter" class="font-mono font-semibold"></span>
+      <span>ESC to close</span>
+    </div>
+  </div>
+</div>
+
+<!-- BIBTEX MODAL -->
+<div
+  id="pub-bibtex-modal"
+  class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">BibTeX Citation</h3>
+      <button
+        id="bibtex-close"
+        type="button"
+        aria-label="Close BibTeX modal"
+        class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="p-5">
+      <pre class="overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200"><code id="bibtex-code"></code></pre>
+
+      <div class="mt-4 flex justify-end">
+        <button
+          id="bibtex-copy"
+          type="button"
+          data-copy-label={labels.copyBtn}
+          data-copied-label={labels.copiedBtn}
+          class="rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+        >
+          {labels.copyBtn}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const initPublicationsPage = () => {
+    const dataEl = document.getElementById('pubs-modal-data');
+    if (!dataEl) return;
+
+    const pubsData = JSON.parse(dataEl.textContent || '{}');
+
+    // 1. Domain Filter Logic
+    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.pub-filter-btn');
+    const pubCards = document.querySelectorAll<HTMLElement>('.pub-card');
+
+    const activeClasses = ['bg-teal-600', 'text-white', 'dark:bg-teal-500', 'dark:text-slate-950', 'border-transparent'];
+    const inactiveClasses = ['border', 'border-slate-200', 'bg-white', 'text-slate-600', 'dark:border-slate-700', 'dark:bg-slate-900', 'dark:text-slate-300'];
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-filter');
+
+        filterBtns.forEach((b) => {
+          b.classList.remove(...activeClasses);
+          b.classList.add(...inactiveClasses);
+        });
+        btn.classList.remove(...inactiveClasses);
+        btn.classList.add(...activeClasses);
+
+        pubCards.forEach((card) => {
+          const domain = card.getAttribute('data-domain');
+          if (selected === 'All' || domain === selected) {
+            card.classList.remove('hidden');
+            card.classList.add('is-visible');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // 2. Image Gallery Lightbox Logic
+    const galleryModal = document.getElementById('pub-gallery-modal');
+    const galleryImg = document.getElementById('gallery-img') as HTMLImageElement | null;
+    const galleryTitle = document.getElementById('gallery-title');
+    const galleryBadge = document.getElementById('gallery-badge');
+    const galleryCounter = document.getElementById('gallery-counter');
+    const galleryPrev = document.getElementById('gallery-prev');
+    const galleryNext = document.getElementById('gallery-next');
+    const galleryClose = document.getElementById('gallery-close');
+
+    const archCaption = galleryModal?.dataset.archCaption || 'Architecture & Pipeline';
+    const proofCaption = galleryModal?.dataset.proofCaption || 'Acceptance & Conference Proof';
+
+    let currentImages: string[] = [];
+    let currentIndex = 0;
+
+    function renderGallerySlide() {
+      if (!currentImages.length || !galleryImg) return;
+      galleryImg.src = currentImages[currentIndex];
+      if (galleryCounter) {
+        galleryCounter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
+      }
+      const showNav = currentImages.length > 1;
+      galleryPrev?.classList.toggle('hidden', !showNav);
+      galleryNext?.classList.toggle('hidden', !showNav);
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open-gallery]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const pubId = trigger.getAttribute('data-open-gallery') || '';
+        const type = trigger.getAttribute('data-gallery-type') || 'arch';
+        const startIdx = parseInt(trigger.getAttribute('data-start-index') || '0', 10);
+        const item = pubsData[pubId];
+        if (!item) return;
+
+        currentImages = type === 'proof' ? item.proofImages : item.architectures;
+        currentIndex = startIdx;
+
+        if (galleryTitle) galleryTitle.textContent = item.title;
+        if (galleryBadge) galleryBadge.textContent = type === 'proof' ? proofCaption : archCaption;
+
+        renderGallerySlide();
+        galleryModal?.classList.remove('hidden');
+        galleryModal?.classList.add('flex');
+      });
+    });
+
+    galleryPrev?.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+      renderGallerySlide();
+    });
+
+    galleryNext?.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % currentImages.length;
+      renderGallerySlide();
+    });
+
+    function closeGallery() {
+      galleryModal?.classList.add('hidden');
+      galleryModal?.classList.remove('flex');
+    }
+
+    galleryClose?.addEventListener('click', closeGallery);
+    galleryModal?.addEventListener('click', (e) => {
+      if (e.target === galleryModal) closeGallery();
+    });
+
+    // 3. BibTeX Modal Logic
+    const bibtexModal = document.getElementById('pub-bibtex-modal');
+    const bibtexCode = document.getElementById('bibtex-code');
+    const bibtexCopy = document.getElementById('bibtex-copy');
+    const bibtexClose = document.getElementById('bibtex-close');
+
+    document.querySelectorAll<HTMLElement>('[data-open-bibtex]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const pubId = trigger.getAttribute('data-open-bibtex') || '';
+        const item = pubsData[pubId];
+        if (!item || !bibtexCode) return;
+
+        bibtexCode.textContent = item.bibtex.trim();
+        if (bibtexCopy) {
+          bibtexCopy.textContent = bibtexCopy.getAttribute('data-copy-label') || 'Copy BibTeX';
+        }
+        bibtexModal?.classList.remove('hidden');
+        bibtexModal?.classList.add('flex');
+      });
+    });
+
+    bibtexCopy?.addEventListener('click', async () => {
+      const text = bibtexCode?.textContent || '';
+      await navigator.clipboard.writeText(text);
+      bibtexCopy.textContent = bibtexCopy.getAttribute('data-copied-label') || 'Copied!';
+      setTimeout(() => {
+        bibtexCopy.textContent = bibtexCopy.getAttribute('data-copy-label') || 'Copy BibTeX';
+      }, 2000);
+    });
+
+    function closeBibtex() {
+      bibtexModal?.classList.add('hidden');
+      bibtexModal?.classList.remove('flex');
+    }
+
+    bibtexClose?.addEventListener('click', closeBibtex);
+    bibtexModal?.addEventListener('click', (e) => {
+      if (e.target === bibtexModal) closeBibtex();
+    });
+  };
+
+  document.addEventListener('astro:page-load', initPublicationsPage);
+
+  // Đăng ký phím tắt 1 lần duy nhất ở mức window
+  if (!(window as any).__pubKeydownBound) {
+    (window as any).__pubKeydownBound = true;
+    document.addEventListener('keydown', (e) => {
+      const galleryModal = document.getElementById('pub-gallery-modal');
+      const bibtexModal = document.getElementById('pub-bibtex-modal');
+
+      if (e.key === 'Escape') {
+        galleryModal?.classList.add('hidden');
+        galleryModal?.classList.remove('flex');
+        bibtexModal?.classList.add('hidden');
+        bibtexModal?.classList.remove('flex');
+      } else if (galleryModal && !galleryModal.classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          document.getElementById('gallery-prev')?.click();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          document.getElementById('gallery-next')?.click();
+        }
+      }
+    });
+  }
+</script>

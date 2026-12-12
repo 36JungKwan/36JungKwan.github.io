@@ -161,40 +161,81 @@ const featuredProjects = allProjects
     </div>
 
     <div class="mt-5 space-y-4">
-      {featuredPubs.map((pub) => (
-        <article class="bento-card bento-card-hover grid gap-5 p-5 sm:grid-cols-12">
-          <div class={pub.data.image ? 'sm:col-span-8' : 'sm:col-span-12'}>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="rounded-md bg-teal-50 px-2 py-0.5 font-semibold text-teal-700 dark:bg-teal-950/80 dark:text-teal-300">
-                {pub.data.venue}
-              </span>
-              <span class="font-medium text-slate-500 dark:text-slate-400">{pub.data.role}</span>
-              <span class="text-slate-300 dark:text-slate-700">•</span>
-              <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-teal-700 dark:bg-slate-800 dark:text-teal-300">
-                {pub.data.metrics}
-              </span>
-            </div>
-            <h3 class="mt-2 text-base font-bold text-slate-900 dark:text-white">
-              {pub.data.title}
-            </h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {pub.data.summary[lang]}
-            </p>
-          </div>
+      {featuredPubs.map((pub) => {
+        const previewDiagram = pub.data.architectures[0];
+        return (
+          <article class="bento-card bento-card-hover grid gap-5 p-5 sm:grid-cols-12">
+            <div class={previewDiagram ? 'sm:col-span-8' : 'sm:col-span-12'}>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded-md bg-teal-50 px-2 py-0.5 font-semibold text-teal-700 dark:bg-teal-950/80 dark:text-teal-300">
+                  {pub.data.venue}
+                </span>
+                <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {pub.data.status}
+                </span>
+                <span class="font-medium text-slate-500 dark:text-slate-400">{pub.data.role}</span>
+                <span class="text-slate-300 dark:text-slate-700">•</span>
+                <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-teal-700 dark:bg-slate-800 dark:text-teal-300">
+                  {pub.data.metrics}
+                </span>
+              </div>
+              <h3 class="mt-2 text-base font-bold text-slate-900 dark:text-white">
+                {pub.data.title}
+              </h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {pub.data.summary[lang]}
+              </p>
 
-          {pub.data.image && (
-            <div class="flex items-center sm:col-span-4">
-              <img
-                src={pub.data.image}
-                alt={pub.data.title}
-                data-zoomable
-                data-caption={`${pub.data.venue} — ${pub.data.title}`}
-                class="h-36 w-full rounded-xl border border-slate-200/80 bg-white object-contain p-1.5 dark:border-slate-700 dark:bg-slate-950"
-              />
+              {(pub.data.pdfUrl || pub.data.publishedUrl || pub.data.codeUrl) && (
+                <div class="mt-3 flex flex-wrap items-center gap-3.5 text-xs font-semibold">
+                  {pub.data.pdfUrl && (
+                    <a
+                      href={pub.data.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-teal-600 hover:underline dark:text-teal-400"
+                    >
+                      PDF ↗
+                    </a>
+                  )}
+                  {pub.data.publishedUrl && (
+                    <a
+                      href={pub.data.publishedUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-teal-600 hover:underline dark:text-teal-400"
+                    >
+                      DOI / Proceedings ↗
+                    </a>
+                  )}
+                  {pub.data.codeUrl && (
+                    <a
+                      href={pub.data.codeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-slate-600 hover:text-teal-600 hover:underline dark:text-slate-400 dark:hover:text-teal-400"
+                    >
+                      Code ↗
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
-          )}
-        </article>
-      ))}
+
+            {previewDiagram && (
+              <div class="flex items-center sm:col-span-4">
+                <img
+                  src={previewDiagram}
+                  alt={pub.data.title}
+                  data-zoomable
+                  data-caption={`${pub.data.venue} — ${pub.data.title}`}
+                  class="h-36 w-full rounded-xl border border-slate-200/80 bg-white object-contain p-1.5 dark:border-slate-700 dark:bg-slate-950"
+                />
+              </div>
+            )}
+          </article>
+        );
+      })}
     </div>
   </section>
 )}
