@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectDetailView from '../../../components/ProjectDetailView.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.lang === 'vi');
+  return projects.map((project) => ({
+    params: { slug: project.data.slug ?? project.id.replace(/^vi\//, '') },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.data.title} | Đỗ Trung Quân`} description={project.data.summary}>
+  <ProjectDetailView project={project} lang="vi" />
+</BaseLayout>

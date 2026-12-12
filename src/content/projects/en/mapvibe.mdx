@@ -1,0 +1,39 @@
+---
+lang: "en"
+title: "MapVibe"
+subtitle: "Serverless AI-Powered Contextual Venue & Dining Discovery Platform"
+context: "AWS First Cloud AI Journey"
+contextUrl: "https://www.pvpwork.com/"
+role: "AI Engineer Intern"
+period: "Sep. 2025 -- Dec. 2025"
+featured: true
+featuredOrder: 2
+order: 5
+summary: "End-to-end AWS serverless AI platform powering semantic venue discovery across 5,000+ restaurants using PostgreSQL (pgvector), FastAPI RAG, Amazon Bedrock, Textract OCR, and Rekognition."
+metrics:
+  - "5,000+ Indexed Restaurants on pgvector"
+  - "End-to-End AWS Serverless AI Pipeline"
+  - "Automated Menu OCR & Image Moderation"
+tags:
+  - "AWS Bedrock"
+  - "PostgreSQL (pgvector)"
+  - "AWS Lambda"
+  - "Textract & Rekognition"
+  - "FastAPI"
+  - "Terraform"
+images:
+  - "/projects/mapvibe.png"
+  - "/projects/mapvibe_architechture.png"
+githubUrl: "https://github.com/ngxtm/mapvibe"
+liveUrl: "https://www.pvpwork.com/"
+embedUrl: "https://drive.google.com/file/d/1-jh2BoQ8N1ZcuxI5fIOvnM-mx7bmM18P/preview"
+embedType: "video"
+---
+
+## Overview & Cloud Architecture
+Built as the capstone project for the **AWS First Cloud AI Journey** internship, **MapVibe** enables natural-language, vibe-aware restaurant and cafe discovery by combining hybrid vector search with automated multimodal content ingestion.
+
+## Cloud & AI Engineering Details
+- **Semantic Vector Search & RAG:** Built a high-throughput retrieval engine using **PostgreSQL (`pgvector`)** on Amazon RDS and FastAPI, translating nuanced user preferences (ambiance, budget, cuisine, occasion) into context-aware venue recommendations.
+- **Event-Driven AI Ingestion Microservices:** Engineered AWS Lambda pipelines integrating **Amazon Bedrock** (semantic embeddings for 5,000+ venues), **Amazon Textract** (automated menu extraction from user-uploaded photos), and **Amazon Rekognition** (blur detection and content moderation).
+- **Infrastructure as Code:** Provisioned and managed cloud resources reproducibly using Terraform and AWS API Gateway.

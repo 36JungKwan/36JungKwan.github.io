@@ -31,28 +31,32 @@ const publications = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
-    slug: z.string(),
+    slug: z.string().optional(),
     lang: z.enum(['en', 'vi']),
     title: z.string(),
     subtitle: z.string(),
     context: z.string(),
+    contextUrl: z.string().optional(),
     role: z.string(),
     period: z.string(),
     featured: z.boolean().default(false),
+    featuredOrder: z.number().default(99),
     order: z.number(),
     summary: z.string(),
     metrics: z.array(z.string()),
     tags: z.array(z.string()),
-    image: z.string().optional(),
+    images: z.array(z.string()).default([]),
     githubUrl: z.string().optional(),
-    demoUrl: z.string().optional(),
+    liveUrl: z.string().optional(),
+    embedUrl: z.string().optional(),
+    embedType: z.enum(['video', 'slide']).optional(),
   }),
 });
 
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
   schema: z.object({
-    slug: z.string(),
+    slug: z.string().optional(),
     lang: z.enum(['en', 'vi']),
     title: z.string(),
     description: z.string(),

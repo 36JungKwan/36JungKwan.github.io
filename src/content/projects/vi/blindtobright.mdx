@@ -1,0 +1,41 @@
+---
+lang: "vi"
+title: "BlindtoBright"
+subtitle: "Hệ thống Trợ năng & Dịch Ngôn ngữ Ký hiệu Tiếng Việt Hai chiều Thời gian thực"
+context: "Vietnam AI Talent Competition"
+contextUrl: "https://ai.tainangviet.vn/#home"
+role: "AI Engineer"
+period: "Aug. 2026 -- Oct. 2026"
+featured: true
+featuredOrder: 3
+order: 2
+summary: "Nền tảng trợ năng đa phương thức biên – máy chủ hỗ trợ 472 lớp Ngôn ngữ Ký hiệu Tiếng Việt (VSL) với kiến trúc hai nhánh ST-GCN + Transformer, tái cấu trúc ngữ pháp qua Gemini LLM và thiết bị phát âm thanh ESP32 dưới $11."
+metrics:
+  - "88.4% Top-1 / 96.1% Top-3 (472 lớp VSL)"
+  - "Độ trễ đầu cuối < 380 ms"
+  - "Phần cứng biên ESP32 + I2S DAC < $11"
+tags:
+  - "PyTorch"
+  - "ST-GCN + Transformer"
+  - "MediaPipe"
+  - "Gemini LLM"
+  - "ESP32 / Edge AI"
+  - "Faster-Whisper"
+images:
+  - "/projects/b2b_architecture.png"
+  - "/projects/b2b_design.jpg"
+  - "/projects/b2b_1.jpg"
+  - "/projects/b2b_2.jpg"
+githubUrl: "https://github.com/tydapchai/BlindtoBright"
+embedUrl: "https://drive.google.com/file/d/1WQKU4bOfFcKr3wOssUS4z6yOaNr_G5ZG/preview"
+embedType: "video"
+---
+
+## Tổng quan & Mục tiêu Trợ năng
+**BlindtoBright** hỗ trợ giao tiếp hai chiều theo thời gian thực cho người khiếm thính tại Việt Nam bằng cách kết hợp mô hình nhận diện Ngôn ngữ Ký hiệu Tiếng Việt (VSL), thiết bị phát thoại nhúng chi phí thấp và trợ lý chuyển giọng nói thành văn bản trong lớp học.
+
+## Kiến trúc Đa phương thức & Phần cứng Biên
+- **Trích xuất Động học & Mô hình Lai:** Chuyển đổi 76 điểm khớp xương 3D (MediaPipe) thành tensor động học 9 kênh (vị trí, vận tốc, gia tốc) cho kiến trúc hai nhánh **ST-GCN + Transformer**, bảo toàn cấu trúc hình thái bàn tay trước khi hợp nhất chuỗi thời gian.
+- **Tối ưu Suy luận:** Áp dụng tăng cường dữ liệu động học trực tuyến (xoay $\pm 12^\circ$, co giãn thời gian, dropout khớp) cùng bộ giải mã cửa sổ trượt ngưỡng tin cậy ($P > 0.65$, biên độ $> 8\%$), đạt **18 ms trên GPU / 65 ms trên CPU** và độ trễ toàn trình **< 380 ms**.
+- **Tái cấu trúc Câu & Loa ESP32:** Sử dụng Google Gemini chuyển chuỗi từ khóa ký hiệu (Topic-Comment) thành câu tiếng Việt tự nhiên, truyền phát qua HTTP PCM tới mạch **ESP32 + MAX98357A I2S DAC** với chi phí dưới 280.000 VNĐ (~$11).
+- **Trợ lý Lớp học STT:** Tích hợp Silero VAD và Faster-Whisper lượng tử hóa INT8 cho phép phụ đề bài giảng trực tiếp (**< 600 ms**) và tự động tóm tắt nội dung.

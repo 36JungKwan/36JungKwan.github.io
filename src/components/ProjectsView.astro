@@ -1,0 +1,406 @@
+---
+import { getCollection } from 'astro:content';
+import { getLocalizedPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.lang === lang)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const labels = {
+  en: {
+    pageTitle: 'Key Projects',
+    pageDesc: 'End-to-end AI engineering systems across graph fraud detection, edge multimodal assistive AI, real-time voice interviews, and cloud RAG platforms.',
+    caseStudy: 'Case Study',
+    github: 'GitHub',
+    live: 'Live Site',
+    watchVideo: 'Watch Demo',
+    viewSlide: 'View Slides',
+    gallery: 'Screenshots',
+  },
+  vi: {
+    pageTitle: 'Dự án Tiêu biểu',
+    pageDesc: 'Các hệ thống AI kỹ thuật hoàn chỉnh từ phát hiện gian lận đồ thị, AI trợ năng thiết bị biên, phỏng vấn giọng nói thời gian thực đến nền tảng RAG đám mây.',
+    caseStudy: 'Chi tiết Case Study',
+    github: 'GitHub',
+    live: 'Trang sản phẩm',
+    watchVideo: 'Xem Video Demo',
+    viewSlide: 'Xem Slide Demo',
+    gallery: 'Hình ảnh',
+  },
+}[lang];
+
+const modalData = Object.fromEntries(
+  projects.map((p) => [
+    p.data.slug,
+    {
+      title: p.data.title,
+      embedUrl: p.data.embedUrl || '',
+      embedType: p.data.embedType || 'video',
+      images: p.data.images,
+    },
+  ])
+);
+---
+
+<div class="pb-12">
+  <header class="bento-card p-6 sm:p-7">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+      {labels.pageTitle}
+    </h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
+      {labels.pageDesc}
+    </p>
+  </header>
+
+  <div class="mt-8 space-y-6">
+    {projects.map((proj) => {
+      const hasImages = proj.data.images.length > 0;
+      return (
+        <article
+          data-reveal
+          class="bento-card bento-card-hover overflow-hidden"
+        >
+          <div class:list={['flex flex-col', hasImages ? 'lg:flex-row' : '']}>
+            {hasImages && (
+              <div class="relative shrink-0 border-b border-slate-200/80 bg-slate-100 lg:w-72 lg:border-b-0 lg:border-r dark:border-slate-800 dark:bg-slate-950">
+                <a href={getLocalizedPath(`/projects/${proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}`, lang)} class="block h-full">
+                  <img
+                    src={proj.data.images[0]}
+                    alt={proj.data.title}
+                    class="h-52 w-full object-cover transition-transform duration-300 hover:scale-[1.02] lg:h-full"
+                    loading="lazy"
+                  />
+                </a>
+              </div>
+            )}
+
+            <div class="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {proj.data.contextUrl ? (
+                      <a
+                        href={proj.data.contextUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="rounded-md bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-700 hover:underline dark:bg-teal-950/80 dark:text-teal-300"
+                      >
+                        {proj.data.context} ↗
+                      </a>
+                    ) : (
+                      <span class="rounded-md bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-700 dark:bg-teal-950/80 dark:text-teal-300">
+                        {proj.data.context}
+                      </span>
+                    )}
+                    <span class="font-medium text-slate-500 dark:text-slate-400">{proj.data.role}</span>
+                  </div>
+                  <span class="font-mono font-semibold text-slate-500 dark:text-slate-400">
+                    {proj.data.period}
+                  </span>
+                </div>
+
+                <h2 class="mt-2.5 text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
+                  <a
+                    href={getLocalizedPath(`/projects/${proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}`, lang)}
+                    class="transition-colors hover:text-teal-600 dark:hover:text-teal-400"
+                  >
+                    {proj.data.title}
+                  </a>
+                </h2>
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  {proj.data.subtitle}
+                </p>
+
+                <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                  {proj.data.summary}
+                </p>
+
+                <!-- Key Metrics -->
+                <div class="mt-3 flex flex-wrap gap-2">
+                  {proj.data.metrics.map((m) => (
+                    <span class="rounded-md border border-teal-500/20 bg-teal-50/50 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-700 dark:border-teal-400/20 dark:bg-teal-950/40 dark:text-teal-300">
+                      {m}
+                    </span>
+                  ))}
+                </div>
+
+                <!-- Tags -->
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  {proj.data.tags.map((tag) => (
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-4 dark:border-slate-800/80">
+                <a
+                  href={getLocalizedPath(`/projects/${proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}`, lang)}
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+                >
+                  <span>{labels.caseStudy}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+
+                {proj.data.embedUrl && (
+                  <button
+                    type="button"
+                    data-open-embed={proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-teal-600/40 bg-teal-50/70 px-3 py-1.5 text-xs font-semibold text-teal-700 transition-colors hover:bg-teal-100 dark:border-teal-400/30 dark:bg-teal-950/50 dark:text-teal-300 dark:hover:bg-teal-900/60"
+                  >
+                    <span>{proj.data.embedType === 'slide' ? labels.viewSlide : labels.watchVideo}</span>
+                  </button>
+                )}
+
+                {proj.data.githubUrl && (
+                  <a
+                    href={proj.data.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-600 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.github}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {proj.data.liveUrl && (
+                  <a
+                    href={proj.data.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.live}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+
+                {proj.data.images.length > 1 && (
+                  <button
+                    type="button"
+                    data-open-proj-gallery={proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-teal-500 hover:text-teal-600 dark:border-slate-800 dark:text-slate-300 dark:hover:border-teal-400 dark:hover:text-teal-400"
+                  >
+                    <span>{labels.gallery} ({proj.data.images.length})</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<script id="projects-modal-data" type="application/json" set:html={JSON.stringify(modalData)} />
+
+<!-- EMBED VIDEO / SLIDE MODAL (z-[60] để nổi trên Navbar z-50) -->
+<div
+  id="proj-embed-modal"
+  class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="flex h-[82vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+      <h3 id="embed-modal-title" class="line-clamp-1 text-sm font-bold text-slate-900 dark:text-white"></h3>
+      <button
+        id="embed-modal-close"
+        type="button"
+        aria-label="Close player"
+        class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="flex-1 bg-slate-950">
+      <iframe
+        id="embed-modal-iframe"
+        src=""
+        title="Project Demo"
+        class="h-full w-full border-0"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- SCREENSHOT GALLERY MODAL -->
+<div
+  id="proj-gallery-modal"
+  class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-xs"
+  role="dialog"
+  aria-modal="true"
+>
+  <div class="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-800">
+      <h3 id="proj-gallery-title" class="line-clamp-1 text-sm font-bold text-slate-900 dark:text-white"></h3>
+      <button
+        id="proj-gallery-close"
+        type="button"
+        aria-label="Close gallery"
+        class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        ✕
+      </button>
+    </div>
+    <div class="relative flex flex-1 items-center justify-center bg-slate-50 p-4 dark:bg-slate-950">
+      <button
+        id="proj-gallery-prev"
+        type="button"
+        aria-label="Previous image"
+        class="absolute left-3 rounded-full border border-slate-300 bg-white/90 px-3 py-1.5 text-sm font-bold text-slate-700 shadow hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200"
+      >
+        ‹
+      </button>
+      <img id="proj-gallery-img" src="" alt="Project screenshot" class="max-h-[68vh] max-w-full rounded-lg object-contain" />
+      <button
+        id="proj-gallery-next"
+        type="button"
+        aria-label="Next image"
+        class="absolute right-3 rounded-full border border-slate-300 bg-white/90 px-3 py-1.5 text-sm font-bold text-slate-700 shadow hover:border-teal-500 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900/90 dark:text-slate-200"
+      >
+        ›
+      </button>
+    </div>
+    <div class="flex items-center justify-between border-t border-slate-200 px-5 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <span id="proj-gallery-counter" class="font-mono font-semibold"></span>
+      <span>ESC to close</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const initProjectsPage = () => {
+    const raw = document.getElementById('projects-modal-data');
+    if (!raw) return;
+
+    const projectsMap = JSON.parse(raw.textContent || '{}');
+
+    // 1. Video / Slide Modal
+    const embedModal = document.getElementById('proj-embed-modal');
+    const embedTitle = document.getElementById('embed-modal-title');
+    const embedIframe = document.getElementById('embed-modal-iframe') as HTMLIFrameElement | null;
+    const embedClose = document.getElementById('embed-modal-close');
+
+    document.querySelectorAll<HTMLElement>('[data-open-embed]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-open-embed') || '';
+        const item = projectsMap[slug];
+        if (!item || !item.embedUrl || !embedIframe) return;
+        if (embedTitle) embedTitle.textContent = item.title;
+        embedIframe.src = item.embedUrl;
+        embedModal?.classList.remove('hidden');
+        embedModal?.classList.add('flex');
+      });
+    });
+
+    function closeEmbed() {
+      if (embedIframe) embedIframe.src = '';
+      embedModal?.classList.add('hidden');
+      embedModal?.classList.remove('flex');
+    }
+
+    embedClose?.addEventListener('click', closeEmbed);
+    embedModal?.addEventListener('click', (e) => {
+      if (e.target === embedModal) closeEmbed();
+    });
+
+    // 2. Gallery Modal
+    const galModal = document.getElementById('proj-gallery-modal');
+    const galTitle = document.getElementById('proj-gallery-title');
+    const galImg = document.getElementById('proj-gallery-img') as HTMLImageElement | null;
+    const galCounter = document.getElementById('proj-gallery-counter');
+    const galPrev = document.getElementById('proj-gallery-prev');
+    const galNext = document.getElementById('proj-gallery-next');
+    const galClose = document.getElementById('proj-gallery-close');
+
+    let imgs: string[] = [];
+    let idx = 0;
+
+    function updateSlide() {
+      if (!imgs.length || !galImg) return;
+      galImg.src = imgs[idx];
+      if (galCounter) galCounter.textContent = `${idx + 1} / ${imgs.length}`;
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-open-proj-gallery]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const slug = btn.getAttribute('data-open-proj-gallery') || '';
+        const item = projectsMap[slug];
+        if (!item || !item.images.length) return;
+        imgs = item.images;
+        idx = 0;
+        if (galTitle) galTitle.textContent = item.title;
+        updateSlide();
+        galModal?.classList.remove('hidden');
+        galModal?.classList.add('flex');
+      });
+    });
+
+    galPrev?.addEventListener('click', () => {
+      idx = (idx - 1 + imgs.length) % imgs.length;
+      updateSlide();
+    });
+
+    galNext?.addEventListener('click', () => {
+      idx = (idx + 1) % imgs.length;
+      updateSlide();
+    });
+
+    function closeGal() {
+      galModal?.classList.add('hidden');
+      galModal?.classList.remove('flex');
+    }
+
+    galClose?.addEventListener('click', closeGal);
+    galModal?.addEventListener('click', (e) => {
+      if (e.target === galModal) closeGal();
+    });
+  };
+
+  document.addEventListener('astro:page-load', initProjectsPage);
+
+  // Tự động tắt iframe nếu người dùng điều hướng sang trang khác
+  document.addEventListener('astro:before-swap', () => {
+    const embedIframe = document.getElementById('embed-modal-iframe') as HTMLIFrameElement | null;
+    if (embedIframe) embedIframe.src = '';
+  });
+
+  // Đăng ký phím tắt 1 lần duy nhất
+  if (!(window as any).__projKeydownBound) {
+    (window as any).__projKeydownBound = true;
+    document.addEventListener('keydown', (e) => {
+      const embedModal = document.getElementById('proj-embed-modal');
+      const galModal = document.getElementById('proj-gallery-modal');
+      const embedIframe = document.getElementById('embed-modal-iframe') as HTMLIFrameElement | null;
+
+      if (e.key === 'Escape') {
+        if (embedIframe) embedIframe.src = '';
+        embedModal?.classList.add('hidden');
+        embedModal?.classList.remove('flex');
+        galModal?.classList.add('hidden');
+        galModal?.classList.remove('flex');
+      } else if (galModal && !galModal.classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          document.getElementById('proj-gallery-prev')?.click();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          document.getElementById('proj-gallery-next')?.click();
+        }
+      }
+    });
+  }
+</script>

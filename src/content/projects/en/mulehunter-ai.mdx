@@ -1,0 +1,39 @@
+---
+lang: "en"
+title: "MuleHunter AI"
+subtitle: "Multi-Bank Anti-Money Laundering (AML) & Mule Detection System"
+context: "MoMo Tech Contest 2026"
+contextUrl: "https://techday.momo.vn/topic.html"
+role: "AI Engineer"
+period: "Oct. 2026 – Dec. 2026"
+featured: false
+order: 1
+summary: "End-to-end graph-assisted AML system tackling extreme 1:980 class imbalance across 5.08M transactions using 60 leakage-free behavioral features, calibrated gradient boosting, and 3-tier bidirectional graph tracing."
+metrics:
+  - "0.9913 ROC-AUC & 0.7661 PR-AUC"
+  - "0.7894 F1 (+4.35% via Graph Tracing)"
+  - "312 ms CPU Inference • 100% Blind-Test Recall"
+tags:
+  - "LightGBM"
+  - "XGBoost"
+  - "Memgraph / Cypher"
+  - "Graph ML"
+  - "XAI"
+images:
+  - "/projects/mulehunter.png"
+githubUrl: "https://github.com/tydapchai/Mulehunter"
+embedUrl: "/projects/mulehunter_slide.html"
+embedType: "slide"
+---
+
+## Problem & Data Scale
+Financial money-laundering rings disperse illicit funds across layers of dormant mule accounts within short time windows. Evaluated on **5.08M multi-currency transactions** (IBM AML HI-Small) under an extreme **1:980 class imbalance**, the system must maximize illicit-flow recall while suppressing false positives on legitimate retail traffic.
+
+## Technical Architecture & Modeling
+- **Leakage-Free Feature Engineering (60 Features):** Built multi-currency USD normalization, 1-hour fan-in/fan-out velocity, pass-through ratios, and `O(1)` Welford online timestamp variance alongside a 54-feature strict causal branch for real-time scoring.
+- **Temporal Validation & Ensemble:** Benchmarked 4 standalone architectures (XGBoost, LightGBM, CatBoost, GraphSAGE) and 55 ensemble combinations via 3-fold temporal out-of-fold validation, selecting a Sigmoid-calibrated Soft Vote (XGBoost + LightGBM).
+- **3-Tier Bidirectional Graph Tracing:** Propagated risk scores across multi-hop transaction subgraphs to uncover dormant mule rings missed by tabular thresholds alone.
+
+## Results & Workbench
+- Achieved **0.9913 ROC-AUC**, **0.7661 PR-AUC**, **0.7894 F1**, and **88.2% Precision** on an 863.9K temporal test split while filtering 99.98% of legitimate transactions.
+- Delivered an interactive **Batch EOD & Graph AML Workbench** powered by Memgraph/Cypher with time-lapse flow playback, Vietnamese XAI explanations, and automated SIMO STR JSON export running in **312 ms on CPU** (14/14 blind-test recall, 0 false positives).

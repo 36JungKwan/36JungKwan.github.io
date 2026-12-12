@@ -1,0 +1,39 @@
+---
+lang: "vi"
+title: "MuleHunter AI"
+subtitle: "Hệ thống Phát hiện Rửa tiền Đa ngân hàng & Tài khoản Trung gian (Mule)"
+context: "MoMo Tech Contest 2026"
+contextUrl: "https://techday.momo.vn/topic.html"
+role: "AI Engineer"
+period: "Oct. 2026 - Dec. 2026"
+featured: false
+order: 1
+summary: "Hệ thống phòng chống rửa tiền (AML) kết hợp đồ thị giải quyết bài toán mất cân bằng lớp 1:980 trên 5,08 triệu giao dịch với 60 đặc trưng hành vi chống rò rỉ dữ liệu, mô hình tổ hợp hiệu chỉnh xác suất và truy vết đồ thị hai chiều 3 tầng."
+metrics:
+  - "0.9913 ROC-AUC & 0.7661 PR-AUC"
+  - "0.7894 F1 (+4.35% nhờ Graph Tracing)"
+  - "312 ms suy luận CPU • 100% Recall kiểm thử mù"
+tags:
+  - "LightGBM"
+  - "XGBoost"
+  - "Memgraph / Cypher"
+  - "Graph ML"
+  - "XAI"
+images:
+  - "/projects/mulehunter.png"
+githubUrl: "https://github.com/tydapchai/Mulehunter"
+embedUrl: "/projects/mulehunter_slide.html"
+embedType: "slide"
+---
+
+## Bài toán & Quy mô Dữ liệu
+Các đường dây rửa tiền thường chia nhỏ và luân chuyển dòng tiền qua nhiều tầng tài khoản trung gian (mule accounts) trong thời gian ngắn. Trên tập dữ liệu **5,08 triệu giao dịch đa tiền tệ** với tỷ lệ mất cân bằng **1:980**, bài toán đặt ra là phát hiện tối đa các chuỗi giao dịch bất hợp pháp mà không gây cảnh báo giả cho người dùng hợp lệ.
+
+## Kiến trúc Kỹ thuật & Mô hình hóa
+- **Kỹ thuật Đặc trưng Chống Rò rỉ (60 Features):** Chuẩn hóa đa tiền tệ sang USD, tính vận tốc dòng tiền vào/ra theo cửa sổ 1 giờ, tỷ lệ tiền đi qua (pass-through ratio) và phương sai dấu thời gian trực tuyến Welford `O(1)`, song song với nhánh nhân quả 54 đặc trưng cho suy luận thời gian thực.
+- **Tổ hợp Mô hình & Kiểm định Thời gian:** Đánh giá 4 mô hình độc lập (XGBoost, LightGBM, CatBoost, GraphSAGE) cùng 55 tổ hợp qua 3-fold temporal OOF, lựa chọn Sigmoid-calibrated Soft Vote (XGBoost + LightGBM).
+- **Truy vết Đồ thị Hai chiều 3 Tầng:** Lan truyền điểm rủi ro trên đồ thị giao dịch đa bước để phát hiện các mắt xích tài khoản ngủ đông.
+
+## Kết quả & Giao diện Vận hành
+- Đạt **0.9913 ROC-AUC**, **0.7661 PR-AUC**, **0.7894 F1** và **88,2% Precision** trên tập kiểm thử thời gian 863,9 nghìn giao dịch, loại bỏ 99,98% giao dịch sạch.
+- Xây dựng **Batch EOD & Graph AML Workbench** (Memgraph/Cypher) hỗ trợ phát lại dòng tiền theo thời gian, giải thích XAI tiếng Việt và xuất báo cáo giao dịch đáng ngờ chuẩn SIMO STR JSON với thời gian chạy **312 ms trên CPU**.

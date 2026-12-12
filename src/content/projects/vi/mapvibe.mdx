@@ -1,0 +1,39 @@
+---
+lang: "vi"
+title: "MapVibe"
+subtitle: "Nền tảng Khám phá Địa điểm & Ẩm thực Thông minh trên Hạ tầng AWS Serverless"
+context: "AWS First Cloud AI Journey"
+contextUrl: "https://www.pvpwork.com/"
+role: "AI Engineer Intern"
+period: "Sep. 2025 -- Dec. 2025"
+featured: true
+featuredOrder: 2
+order: 5
+summary: "Hệ thống AI serverless toàn diện trên AWS phục vụ tìm kiếm địa điểm theo ngữ cảnh cho hơn 5.000 nhà hàng với PostgreSQL (pgvector), FastAPI RAG, Amazon Bedrock, Textract OCR và Rekognition."
+metrics:
+  - "Chỉ mục hóa hơn 5.000 nhà hàng trên pgvector"
+  - "Kiến trúc AI Serverless toàn trình trên AWS"
+  - "Tự động OCR thực đơn & kiểm duyệt hình ảnh"
+tags:
+  - "AWS Bedrock"
+  - "PostgreSQL (pgvector)"
+  - "AWS Lambda"
+  - "Textract & Rekognition"
+  - "FastAPI"
+  - "Terraform"
+images:
+  - "/projects/mapvibe.png"
+  - "/projects/mapvibe_architechture.png"
+githubUrl: "https://github.com/ngxtm/mapvibe"
+liveUrl: "https://www.pvpwork.com/"
+embedUrl: "https://drive.google.com/file/d/1-jh2BoQ8N1ZcuxI5fIOvnM-mx7bmM18P/preview"
+embedType: "video"
+---
+
+## Tổng quan & Kiến trúc Đám mây
+Được phát triển làm dự án tốt nghiệp chương trình thực tập **AWS First Cloud AI Journey**, **MapVibe** cho phép người dùng tìm kiếm nhà hàng, quán cà phê theo đúng "vibe" và ngữ cảnh mong muốn thông qua truy xuất vector kết hợp xử lý dữ liệu đa phương thức tự động.
+
+## Chi tiết Kỹ thuật Cloud & AI
+- **Tìm kiếm Ngữ nghĩa & RAG:** Xây dựng công cụ truy xuất vector trên **PostgreSQL (`pgvector`)** (Amazon RDS) và FastAPI, chuyển đổi các truy vấn ngôn ngữ tự nhiên về không gian, ngân sách và món ăn thành gợi ý địa điểm chính xác.
+- **Microservices Xử lý Dữ liệu Hướng sự kiện:** Phát triển các hàm AWS Lambda kết nối **Amazon Bedrock** (tạo vector embedding cho hơn 5.000 địa điểm), **Amazon Textract** (trích xuất thực đơn OCR từ ảnh chụp) và **Amazon Rekognition** (kiểm duyệt nội dung và lọc ảnh mờ).
+- **Hạ tầng dưới dạng Mã (IaC):** Triển khai và quản lý đồng bộ các dịch vụ AWS thông qua Terraform và API Gateway.

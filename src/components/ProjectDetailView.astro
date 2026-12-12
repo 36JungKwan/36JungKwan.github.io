@@ -1,0 +1,160 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { getLocalizedPath, type Lang } from '../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+const { Content } = await render(project);
+
+const labels = {
+  en: {
+    back: '← Back to All Projects',
+    github: 'GitHub Repository',
+    live: 'Live Website',
+    demoHeading: project.data.embedType === 'slide' ? 'Interactive Presentation Deck' : 'System Demo Video',
+    galleryHeading: 'Architecture & Interface Gallery',
+  },
+  vi: {
+    back: '← Quay lại Danh sách Dự án',
+    github: 'Mã nguồn GitHub',
+    live: 'Truy cập Sản phẩm',
+    demoHeading: project.data.embedType === 'slide' ? 'Slide Thuyết trình Tương tác' : 'Video Demo Hệ thống',
+    galleryHeading: 'Kiến trúc & Giao diện Hệ thống',
+  },
+}[lang];
+
+const hasExternalLinks = Boolean(project.data.githubUrl || project.data.liveUrl);
+---
+
+<article class="pb-16">
+  <a
+    href={getLocalizedPath('/projects', lang)}
+    class="inline-flex items-center text-xs font-semibold text-teal-600 transition-colors hover:underline dark:text-teal-400"
+  >
+    {labels.back}
+  </a>
+
+  <header class="bento-card mt-4 p-6 sm:p-7">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      {project.data.contextUrl ? (
+        <a
+          href={project.data.contextUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-md bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-700 hover:underline dark:bg-teal-950/80 dark:text-teal-300"
+        >
+          {project.data.context} ↗
+        </a>
+      ) : (
+        <span class="rounded-md bg-teal-50 px-2.5 py-0.5 font-semibold text-teal-700 dark:bg-teal-950/80 dark:text-teal-300">
+          {project.data.context}
+        </span>
+      )}
+      <span class="font-medium text-slate-500 dark:text-slate-400">{project.data.role}</span>
+      <span class="text-slate-300 dark:text-slate-700">•</span>
+      <span class="font-mono font-semibold text-slate-500 dark:text-slate-400">{project.data.period}</span>
+    </div>
+
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+      {project.data.title}
+    </h1>
+    <p class="mt-1 text-base font-medium text-slate-600 dark:text-slate-300">
+      {project.data.subtitle}
+    </p>
+
+    <!-- Metrics & Tech Stack -->
+    <div class="mt-4 flex flex-wrap gap-2">
+      {project.data.metrics.map((m) => (
+        <span class="rounded-md border border-teal-500/25 bg-teal-50/60 px-2.5 py-1 font-mono text-xs font-semibold text-teal-700 dark:border-teal-400/20 dark:bg-teal-950/40 dark:text-teal-300">
+          {m}
+        </span>
+      ))}
+    </div>
+
+    <div class="mt-3 flex flex-wrap gap-1.5">
+      {project.data.tags.map((tag) => (
+        <span class="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          {tag}
+        </span>
+      ))}
+    </div>
+
+    <!-- External Links -->
+    {hasExternalLinks && (
+      <div class="mt-5 flex flex-wrap gap-3 border-t border-slate-200/70 pt-4 dark:border-slate-800/80">
+        {project.data.githubUrl && (
+          <a
+            href={project.data.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-teal-700 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400"
+          >
+            <span>{labels.github}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {project.data.liveUrl && (
+          <a
+            href={project.data.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-600 hover:text-teal-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:text-teal-400"
+          >
+            <span>{labels.live}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </div>
+    )}
+  </header>
+
+  <!-- Embedded Video or Slide Deck -->
+  {project.data.embedUrl && (
+    <section data-reveal class="mt-8">
+      <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        {labels.demoHeading}
+      </h2>
+      <div class="mt-3 aspect-video w-full overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-950 shadow-sm dark:border-slate-800">
+        <iframe
+          src={project.data.embedUrl}
+          title={project.data.title}
+          class="h-full w-full border-0"
+          allow="autoplay; fullscreen"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+  )}
+
+  <!-- Markdown Case Study Content -->
+  <section data-reveal class="bento-card case-study-content mt-8 p-6 sm:p-8">
+    <Content />
+  </section>
+
+  <!-- Screenshots & Architecture Gallery (Tích hợp Lightbox phóng to) -->
+  {project.data.images.length > 0 && (
+    <section data-reveal class="mt-10 border-t border-slate-200/80 pt-8 dark:border-slate-800">
+      <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        {labels.galleryHeading}
+      </h2>
+      <div class:list={['mt-4 grid gap-4', project.data.images.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1']}>
+        {project.data.images.map((imgSrc, i) => (
+          <div class="bento-card bento-card-hover group overflow-hidden p-2">
+            <img
+              src={imgSrc}
+              alt={`${project.data.title} visual ${i + 1}`}
+              data-zoomable
+              data-caption={`${project.data.title} — Figure ${i + 1}`}
+              class="h-60 w-full rounded-xl bg-slate-50 object-contain transition-transform duration-200 group-hover:scale-[1.01] dark:bg-slate-950"
+              loading="lazy"
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</article>

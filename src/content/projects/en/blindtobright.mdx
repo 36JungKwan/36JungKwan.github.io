@@ -1,0 +1,41 @@
+---
+lang: "en"
+title: "BlindtoBright"
+subtitle: "Real-Time Bidirectional Sign Language & Assistive AI System"
+context: "Vietnam AI Talent Competition"
+contextUrl: "https://ai.tainangviet.vn/#home"
+role: "AI Engineer"
+period: "Aug. 2026 -- Oct. 2026"
+featured: true
+featuredOrder: 3
+order: 2
+summary: "Hybrid edge–server multimodal assistive platform supporting 472 Vietnamese Sign Language (VSL) classes via dual-branch ST-GCN + Transformer, Gemini LLM grammar restructuring, and sub-$11 ESP32 hardware audio streaming."
+metrics:
+  - "88.4% Top-1 / 96.1% Top-3 Accuracy (472 Classes)"
+  - "< 380 ms End-to-End Sign-to-Speech Latency"
+  - "< $11 ESP32 + I2S DAC Edge Hardware"
+tags:
+  - "PyTorch"
+  - "ST-GCN + Transformer"
+  - "MediaPipe"
+  - "Gemini LLM"
+  - "ESP32 / Edge AI"
+  - "Faster-Whisper"
+images:
+  - "/projects/b2b_architecture.png"
+  - "/projects/b2b_design.jpg"
+  - "/projects/b2b_1.jpg"
+  - "/projects/b2b_2.jpg"
+githubUrl: "https://github.com/tydapchai/BlindtoBright"
+embedUrl: "https://drive.google.com/file/d/1WQKU4bOfFcKr3wOssUS4z6yOaNr_G5ZG/preview"
+embedType: "video"
+---
+
+## Overview & Assistive Goal
+**BlindtoBright** bridges two-way communication between deaf/hard-of-hearing individuals and hearing communities in Vietnam by combining real-time Vietnamese Sign Language (VSL) recognition with low-latency classroom speech transcription and affordable embedded hardware.
+
+## Multimodal Pipeline & Edge Integration
+- **Kinematic Feature Extraction:** Extracts 76 3D skeletal keypoints (MediaPipe) and computes 9-channel kinematic tensors (position, velocity, acceleration) fed into a dual-branch **ST-GCN + Transformer** architecture that preserves fine hand-shape topology prior to temporal fusion.
+- **Robustness & Decoding:** Trained with online kinematic augmentation ($\pm 12^\circ$ rotation, temporal warping, joint dropout) and paired with a confidence-margin sliding-window decoder ($P > 0.65$, margin $> 8\%$) achieving **18 ms GPU / 65 ms CPU** window inference.
+- **LLM Restructuring & Embedded Audio:** Uses Google Gemini to translate Topic-Comment sign glosses into natural Vietnamese sentences streamed via HTTP PCM to an **ESP32 + MAX98357A I2S DAC** speaker module built for under 280,000 VND (~$11).
+- **Classroom Speech-to-Text Assistant:** Parallel web module combining Silero VAD and INT8-quantized Faster-Whisper (Flask/Waitress) for live transcription (**< 600 ms**) and automated lecture summarization.

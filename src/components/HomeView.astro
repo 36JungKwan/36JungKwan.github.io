@@ -20,8 +20,8 @@ const featuredPubs = allPubs
 const allProjects = await getCollection('projects');
 const featuredProjects = allProjects
   .filter((p) => p.data.lang === lang && p.data.featured)
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 2);
+  .sort((a, b) => a.data.featuredOrder - b.data.featuredOrder)
+  .slice(0, 3);
 ---
 
 <!-- BENTO HERO SECTION -->
@@ -240,67 +240,66 @@ const featuredProjects = allProjects
   </section>
 )}
 
-<!-- FEATURED PROJECTS BENTO -->
+<!-- FEATURED PROJECTS PREVIEW -->
 {featuredProjects.length > 0 && (
   <section data-reveal class="border-t border-slate-200/80 py-10 dark:border-slate-800">
     <div class="flex items-center justify-between">
       <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
         {t('section.featuredProjects')}
       </h2>
-      <a href={getLocalizedPath('/projects', lang)} class="text-sm font-semibold text-teal-600 hover:underline dark:text-teal-400">
-        {t('btn.viewAll')} →
+      <a
+        href={getLocalizedPath('/projects', lang)}
+        class="text-sm font-semibold text-teal-600 hover:underline dark:text-teal-400"
+      >
+        {t('btn.viewAll')} ({allProjects.filter((p) => p.data.lang === lang).length}) →
       </a>
     </div>
 
-    <div class="mt-5 grid gap-4 md:grid-cols-2">
+    <div class="mt-5 grid gap-4 md:grid-cols-3">
       {featuredProjects.map((proj) => (
         <a
-          href={getLocalizedPath(`/projects/${proj.data.slug}`, lang)}
+          href={getLocalizedPath(`/projects/${proj.data.slug ?? proj.id.replace(/^(en|vi)\//, '')}`, lang)}
           class="bento-card bento-card-hover group flex flex-col justify-between overflow-hidden"
         >
-          {proj.data.image ? (
-            <div class="border-b border-slate-200/80 bg-slate-100/70 p-2 dark:border-slate-800 dark:bg-slate-950/60">
-              <img
-                src={proj.data.image}
-                alt={proj.data.title}
-                data-zoomable
-                data-caption={proj.data.title}
-                class="h-44 w-full rounded-lg object-cover"
-              />
-            </div>
-          ) : (
-            <div class="border-b border-slate-200/80 bg-gradient-to-r from-teal-500/10 via-slate-100/50 to-transparent px-5 py-3 dark:border-slate-800 dark:from-teal-400/10 dark:via-slate-900">
-              <div class="flex flex-wrap gap-2">
-                {proj.data.metrics.slice(0, 2).map((m) => (
+          <div>
+            {proj.data.images.length > 0 ? (
+              <div class="aspect-video w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
+                <img
+                  src={proj.data.images[0]}
+                  alt={proj.data.title}
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+            ) : (
+              <div class="flex aspect-video w-full flex-col justify-center gap-1.5 border-b border-slate-200/80 bg-gradient-to-br from-teal-500/10 via-slate-100/60 to-transparent p-4 dark:border-slate-800 dark:from-teal-400/10 dark:via-slate-900">
+                {proj.data.metrics.slice(0, 2).map((metric) => (
                   <span class="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">
-                    ⚡ {m}
+                    ⚡ {metric}
                   </span>
                 ))}
               </div>
-            </div>
-          )}
+            )}
 
-          <div class="flex flex-1 flex-col justify-between p-5">
-            <div>
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-semibold text-teal-600 dark:text-teal-400">{proj.data.context}</span>
-                <span class="font-mono text-slate-400">{proj.data.period}</span>
-              </div>
-              <h3 class="mt-1.5 text-lg font-bold text-slate-900 transition-colors group-hover:text-teal-600 dark:text-white dark:group-hover:text-teal-400">
+            <div class="p-4">
+              <span class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">
+                {proj.data.context}
+              </span>
+              <h3 class="mt-1 text-base font-bold text-slate-900 transition-colors group-hover:text-teal-600 dark:text-white dark:group-hover:text-teal-400">
                 {proj.data.title}
               </h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <p class="mt-1.5 line-clamp-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                 {proj.data.summary}
               </p>
             </div>
+          </div>
 
-            <div class="mt-4 flex flex-wrap gap-1.5">
-              {proj.data.tags.slice(0, 4).map((tag) => (
-                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {tag}
-                </span>
-              ))}
-            </div>
+          <div class="flex flex-wrap gap-1 px-4 pb-4">
+            {proj.data.tags.slice(0, 3).map((tag) => (
+              <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {tag}
+              </span>
+            ))}
           </div>
         </a>
       ))}
