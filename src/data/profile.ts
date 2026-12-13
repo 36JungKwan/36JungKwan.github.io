@@ -5,12 +5,32 @@ export interface NewsItem {
   link?: string;
 }
 
+export interface ActionLink {
+  label: { en: string; vi: string };
+  url: string;
+  internal?: boolean; // true nếu là route nội bộ (/publications, /projects/...) để tự đổi theo EN/VI
+}
+
 export interface ExperienceItem {
+  id: string; // dùng làm khóa tra cứu Modal (vd: 'aita-lab', 'heritage', 'aws-fcaj')
   role: { en: string; vi: string };
   organization: string;
   location: { en: string; vi: string };
   period: string;
   bullets: { en: string[]; vi: string[] };
+  links?: ActionLink[];
+  certificatePdf?: string;
+}
+
+export interface AwardItem {
+  id: string; // dùng làm khóa tra cứu Modal (vd: 'resfes-2026')
+  title: { en: string; vi: string };
+  issuer: string;
+  location: { en: string; vi: string };
+  date: string;
+  description: { en: string; vi: string };
+  links?: ActionLink[];
+  proofImages?: string[];
 }
 
 export const profileLinks = {
@@ -81,6 +101,7 @@ export const newsItems: NewsItem[] = [
 
 export const experiences: ExperienceItem[] = [
   {
+    id: 'aita-lab',
     role: { en: 'AI Research Assistant', vi: 'Trợ lý Nghiên cứu AI' },
     organization: 'AiTA Lab, FPT University',
     location: { en: 'Ho Chi Minh City', vi: 'TP. Hồ Chí Minh' },
@@ -97,8 +118,20 @@ export const experiences: ExperienceItem[] = [
         'Tác giả chính và đồng tác giả của 6 bài báo khoa học được chấp nhận tại TAIMMA 2027, ATC 2026, EAI FISAT 2026 và ECTI-CON 2026.',
       ],
     },
+    links: [
+    {
+      label: { en: 'AiTA Lab Members', vi: 'Thành viên AiTA Lab' },
+      url: 'https://aita-lab.github.io/member/',
+    },
+    {
+      label: { en: 'Publications', vi: 'Công bố khoa học' },
+      url: '/publications',
+      internal: true,
+    },
+  ],
   },
   {
+    id: 'heritage-connection',
     role: { en: 'AI Engineer - Freelancer', vi: 'Kỹ sư AI (Freelancer)' },
     organization: 'Heritage Connection Project | GOVIETNAMEZE',
     location: { en: 'Ho Chi Minh City', vi: 'TP. Hồ Chí Minh' },
@@ -115,8 +148,20 @@ export const experiences: ExperienceItem[] = [
         'Thiết kế tầng dữ liệu PostgreSQL cùng các background worker tự động điều phối câu hỏi và cập nhật tri thức từ tương tác chuyên gia.',
       ],
     },
+    links: [
+    {
+      label: { en: 'GoVietnameze', vi: 'Trang web công ty' },
+      url: 'https://www.govietnameze.vn/',
+    },
+    {
+      label: { en: 'Project Case Study', vi: 'Chi tiết Dự án' },
+      url: '/projects/heritage-connection',
+      internal: true,
+    },
+  ],
   },
   {
+    id: 'aws-fcaj',
     role: { en: 'AI Engineer Intern', vi: 'Thực tập sinh Kỹ sư AI' },
     organization: 'AWS First Cloud AI Journey | Amazon Web Services',
     location: { en: 'Ho Chi Minh City', vi: 'TP. Hồ Chí Minh' },
@@ -133,6 +178,18 @@ export const experiences: ExperienceItem[] = [
         'Tích hợp AWS Lambda với Bedrock, Textract và Rekognition để tạo embedding cho hơn 5.000 nhà hàng, trích xuất thực đơn OCR và kiểm duyệt hình ảnh.',
       ],
     },
+    links: [
+    {
+      label: { en: 'Program Website', vi: 'Trang chương trình' },
+      url: 'https://www.pvpwork.com/',
+    },
+    {
+      label: { en: 'MapVibe Case Study', vi: 'Dự án MapVibe' },
+      url: '/projects/mapvibe',
+      internal: true,
+    },
+  ],
+  certificatePdf: '/experience/aws.pdf',
   },
 ];
 
@@ -148,6 +205,7 @@ export const education = {
 
 export const awards = [
   {
+    id: 'resfes-2026',
     title: {
       en: 'First Prize — Research Festival Summer 2026',
       vi: 'Giải Nhất — Research Festival Summer 2026',
@@ -159,6 +217,17 @@ export const awards = [
       en: 'Awarded for "V-FUSE", a dual-stream speaker verification architecture combining self-supervised speech embeddings (WavLM Base+) with ECAPA-TDNN acoustic features via dynamic non-linear gating.',
       vi: 'Trao cho công trình "V-FUSE" — kiến trúc nhận diện người nói hai luồng kết hợp biểu diễn tự giám sát (WavLM Base+) với đặc trưng âm học ECAPA-TDNN thông qua cơ chế cổng phi tuyến động.',
     },
+    links: [
+    {
+      label: { en: 'Related Publications', vi: 'Bài báo liên quan' },
+      url: '/publications',
+      internal: true,
+    },
+  ],
+  proofImages: [
+    '/awards/resfes_su26_1.jpg',
+    '/awards/resfes_su26_2.jpg',
+  ],
   },
 ];
 

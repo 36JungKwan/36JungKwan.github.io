@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { useTranslations, getLocalizedPath, type Lang } from '../i18n/ui';
 import { newsItems, profileLinks } from '../data/profile';
+import { Image } from 'astro:assets';
 
 interface Props {
   lang: Lang;
@@ -224,9 +225,11 @@ const featuredProjects = allProjects
 
             {previewDiagram && (
               <div class="flex items-center sm:col-span-4">
-                <img
+                <Image
                   src={previewDiagram}
                   alt={pub.data.title}
+                  width={400}
+                  height={240}
                   data-zoomable
                   data-caption={`${pub.data.venue} — ${pub.data.title}`}
                   class="h-36 w-full rounded-xl border border-slate-200/80 bg-white object-contain p-1.5 dark:border-slate-700 dark:bg-slate-950"
@@ -264,11 +267,12 @@ const featuredProjects = allProjects
           <div>
             {proj.data.images.length > 0 ? (
               <div class="aspect-video w-full overflow-hidden border-b border-slate-200/80 bg-slate-100 dark:border-slate-800 dark:bg-slate-950">
-                <img
+                <Image
                   src={proj.data.images[0]}
                   alt={proj.data.title}
+                  width={640}
+                  height={360}
                   class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  loading="lazy"
                 />
               </div>
             ) : (

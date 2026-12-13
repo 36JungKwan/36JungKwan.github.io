@@ -22,7 +22,6 @@ export const ui = {
     'section.featuredPubs': 'Selected Publications',
     'section.featuredProjects': 'Featured Engineering Projects',
     'btn.viewAll': 'View all',
-    'footer.rights': 'Built with Astro & Tailwind CSS.',
   },
   vi: {
     'nav.home': 'Trang chủ',
@@ -40,7 +39,6 @@ export const ui = {
     'section.featuredPubs': 'Công bố khoa học tiêu biểu',
     'section.featuredProjects': 'Dự án kỹ thuật nổi bật',
     'btn.viewAll': 'Xem tất cả',
-    'footer.rights': 'Xây dựng với Astro & Tailwind CSS.',
   },
 } as const;
 

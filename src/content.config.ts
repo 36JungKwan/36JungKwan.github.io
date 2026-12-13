@@ -44,6 +44,7 @@ const projects = defineCollection({
     order: z.number(),
     summary: z.string(),
     metrics: z.array(z.string()),
+    categories: z.array(z.string()).optional(), // Tùy chọn: tự suy luận từ tags nếu bỏ trống
     tags: z.array(z.string()),
     images: z.array(z.string()).default([]),
     githubUrl: z.string().optional(),
